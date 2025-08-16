@@ -2,11 +2,16 @@
 seed: 123 # Random state consistency. Not applied to pipe_configs
 num_cv_splits: 5 # 0 to skip cv (train_eval only if enabled)
 train_eval: False # False means skip train/test (cv only if enabled)
+train_and_save_full: False # Use combined train and eval data for full final model
 model_caching: 
   # Note this may cause issues with tracing important features
   # See https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.Pipeline.html
   enabled: True
   dir: sklearn_model_cache_
+split_dir: "data" # Where to save split SplitData objects
+
+lock_timeout: 300 # Seconds to try to get lock
+
 
 # CV uses union of train/validate for making splits
 # Manager will create a full search for every split listed

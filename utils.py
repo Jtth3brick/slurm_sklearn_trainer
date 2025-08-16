@@ -10,7 +10,7 @@ SPLIT_DIR = "split_data"
 
 
 @dataclass(frozen=True)
-class SplitConfig:
+class SplitData:
     """
     Contains data to train a model on.
 
@@ -29,17 +29,17 @@ class SplitConfig:
     """
 
     split_id: str
-    X_train: Optional[pd.DataFrame]
-    y_train: Optional[pd.Series]
-    X_val: Optional[pd.DataFrame]
-    y_val: Optional[pd.Series]
+    X_train: pd.DataFrame
+    y_train: pd.Series
+    X_val: pd.DataFrame
+    y_val: pd.Series
     X_cv: Optional[pd.DataFrame]
     y_cv: Optional[pd.Series]
     cv_indices: Optional[List[Tuple[List[Any], List[Any]]]]
 
 
 @dataclass
-class ModelConfig:
+class ModelState:
     """
     Contains configuration required for training and evaluating a model.
 
@@ -55,6 +55,7 @@ class ModelConfig:
     # set by manager
     split_id: str
     pipeline_name: str
+    train_and_save_full: bool
     _unfit_pipe: Pipeline
 
     # set by worker after fitting

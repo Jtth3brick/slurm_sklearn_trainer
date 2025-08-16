@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import logging
 import os
 import pickle
@@ -103,7 +105,6 @@ def get_split_config(
     train_cohorts: List[str],
     validate_cohorts: List[str],
     seed: Optional[int] = None,
-    train_eval=True,
     num_cv_splits: int = 5,
 ) -> SplitConfig:
     """
@@ -114,23 +115,16 @@ def get_split_config(
     validate_cohorts: used for get_data funtion
         CV uses the union of train_cohorts and validate_cohorts
     seed: random state for StratifiedKFold
-    train: Whether to inclue train/val data
-    num_cv_splits: k in StratifiedKFold. 0 indicates no cv.
+    train: whether to include train/val data
+    num_cv_splits: k in StratifiedKFold.
     """
     logging.info(f"Setting up split {split_id}")
 
-    if train_eval:
-        X_train, y_train = get_data(train_cohorts)
-        logging.info(f"Got X_train.shape={X_train.shape} for id {split_id}")
+    X_train, y_train = get_data(train_cohorts)
+    logging.info(f"Got X_train.shape={X_train.shape} for id {split_id}")
 
-        X_val, y_val = get_data(
-            validate_cohorts, schema=[col for col in X_train.columns]
-        )
-        logging.info(f"Got X_val.shape={X_val.shape} for id {split_id}")
-    else:
-        logging.info("Skipping train/eval data setup")
-        X_train, y_train = None, None
-        X_val, y_val = None, None
+    X_val, y_val = get_data(validate_cohorts, schema=[col for col in X_train.columns])
+    logging.info(f"Got X_val.shape={X_val.shape} for id {split_id}")
 
     if num_cv_splits:
         skf = StratifiedKFold(n_splits=num_cv_splits, shuffle=True, random_state=seed)
@@ -241,7 +235,6 @@ def main():
             train_cohorts=config["splits"][split_id]["train"],
             validate_cohorts=config["splits"][split_id]["validate"],
             seed=config["seed"],
-            train_eval=config["train_eval"],
             num_cv_splits=config["num_cv_splits"],
         )
 
@@ -264,6 +257,9 @@ def main():
                     ModelConfig(
                         split_id=str(split_id),
                         pipeline_name=pipe_name,
+                        run_eval=config["run_eval"],
+                        run_cv=config["num_cv_splits"] > 0,
+                        train_and_save_full=False,  # We change this after model selection
                         _unfit_pipe=pipe,
                     )
                     for pipe in pipelines

@@ -2,11 +2,22 @@
 *.pkl
 *.out
 
-**/__pycache__/**
-
 redis_connection.txt
 dump.rdb
 
-split_data/**
+data/**
 sklearn_model_cache_/**
 logs/**
+runs/**
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
